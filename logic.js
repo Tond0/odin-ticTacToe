@@ -6,6 +6,8 @@ function createGame(player1, player2) {
         ["", "", ""]
     ];
 
+    let isGameOver = false;
+
     const checkWin = (lastMove) => {
         const x = lastMove.getX();
         const y = lastMove.getY();
@@ -30,27 +32,61 @@ function createGame(player1, player2) {
         return false;
     };
 
+    const checkTie = () => {
+        const hasEmptyCell = gameBoard.some(row => row.some(cell => cell === ""));
+        return !hasEmptyCell;
+    }
+
     const endGame = (winningPlayer) => {
-        console.log(winningPlayer.getPlayerName() + " won!");
+        if (winningPlayer == null)
+            console.log("Tie! No winners, or both, it depends on how you look at it");
+        else
+            console.log(winningPlayer.getPlayerName() + " won!");
+
+        //Stop turn
+        isGameOver = true;
     }
 
     const tryPlaceSign = (move) => {
+        if (move.getX() < 0 || move.getX() >= gameBoard.length) return false;
+        if (move.getY() < 0 || move.getY() >= gameBoard.length) return false;
+
         const cell = gameBoard[move.getX()][move.getY()];
 
         if (cell != "") return false;
 
         gameBoard[move.getX()][move.getY()] = move.getPlayer().getPlayerName();
-        console.log(move.getPlayer().getPlayerName() + " signed [" + move.getX() + "][" + move.getY() + "]!");
+        move.printMove();
 
-        const gameOver = checkWin(move);
-
-        if (gameOver)
+        //Check if the match is over
+        if (checkWin(move))
             endGame(move.getPlayer());
+        else if (checkTie())
+            endGame(null);
 
         return true;
     }
 
-    return { tryPlaceSign };
+    const startMatch = () => {
+        let currentPlayer = player1;
+
+        while (!isGameOver) {
+            let x = -1;
+            let y = -1;
+            let move = createMove(currentPlayer, x, y);
+
+            while (!tryPlaceSign(move)) {
+                x = prompt("Choose cell X:");
+                y = prompt("Choose cell Y:");
+                move = createMove(currentPlayer, x, y);
+            }
+
+            if (!isGameOver)
+                currentPlayer = currentPlayer === player1 ? player2 : player1;
+        }
+    }
+
+    return { startMatch };
 }
 
 function createPlayer(name) {
@@ -66,9 +102,12 @@ function createMove(player, x, y) {
     const getX = () => x;
     const getY = () => y;
 
-    return { getPlayer, getX, getY };
+    const printMove = () => console.log(player.getPlayerName() + " signed [" + x + "][" + y + "]");
+
+    return { getPlayer, getX, getY, printMove };
 }
 
+//Start the script
 onStart();
 
 function onStart() {
@@ -76,16 +115,5 @@ function onStart() {
     const player2 = createPlayer("Alessia");
 
     const game = createGame(player1, player2);
-
-    //First turn
-    while (!game.tryPlaceSign(createMove(player1, 0, 0)));
-    while (!game.tryPlaceSign(createMove(player2, 0, 2)));
-
-    //Second turn
-    while (!game.tryPlaceSign(createMove(player1, 1, 1)));
-    while (!game.tryPlaceSign(createMove(player2, 2, 2)));
-
-    //Third turn
-    while (!game.tryPlaceSign(createMove(player1, 2, 0)));
-    while (!game.tryPlaceSign(createMove(player2, 1, 2)));
+    game.startMatch();
 }
