@@ -47,9 +47,14 @@ function createGameManager(player1, player2) {
 
         //Stop turn
         isGameOver = true;
+
+        //FIXME: For now it restarts the match automatically
+        startMatch();
     }
 
     const isValidMove = (move) => {
+        if (isGameOver) return false;
+
         const x = move.getX();
         const y = move.getY();
 
@@ -70,10 +75,8 @@ function createGameManager(player1, player2) {
         move.printMove();
 
         //Check if the match is over
-        if (checkWin(move))
-            endGame(move.getPlayer());
-        else if (checkTie())
-            endGame(null);
+        if (checkWin(move)) { endGame(move.getPlayer()); return true; }
+        else if (checkTie()) { endGame(null); return true; }
 
         //Swap current player
         currentPlayer = currentPlayer === player1 ? player2 : player1;
@@ -81,33 +84,50 @@ function createGameManager(player1, player2) {
     }
 
     const startMatch = () => {
+        //Assign the first player
         currentPlayer = player1;
+
+        //Draw the board
+        drawBoard();
+
+        //Clean the gameBoard
+        gameBoard.forEach(row => row.fill(""));
+
+        //Clear the flag
+        isGameOver = false;
     }
 
     const drawBoard = () => {
         const boardTileTemplate = document.querySelector("#boardTileTemplate");
 
-        for (let x = 0; x < gameBoard.length; x++) {
-            const row = gameBoard[x];
+        //If it was already filled we just clear the tiles
+        if (el_GameBoard.children.length > 1) {
+            Array.from(el_GameBoard.children).forEach(child => {
+                child.textContent = "";
+            });
+        }
+        else {
+            for (let x = 0; x < gameBoard.length; x++) {
+                const row = gameBoard[x];
 
-            for (let y = 0; y < row.length; y++) {
-                const clone = boardTileTemplate.content.cloneNode(true);
+                for (let y = 0; y < row.length; y++) {
+                    const clone = boardTileTemplate.content.cloneNode(true);
 
-                //Get the button
-                const el_ButtonTile = clone.querySelector(".boardTile");
+                    //Get the button
+                    const el_ButtonTile = clone.querySelector(".boardTile");
 
-                //Subscribe to each event
-                el_ButtonTile.addEventListener("click", () => onTileClicked(el_ButtonTile));
-                el_ButtonTile.addEventListener("mouseenter", () => onTileHovered(el_ButtonTile));
-                el_ButtonTile.addEventListener("mouseleave", () => onTileMouseLeft(el_ButtonTile));
+                    //Subscribe to each event
+                    el_ButtonTile.addEventListener("click", () => onTileClicked(el_ButtonTile));
+                    el_ButtonTile.addEventListener("mouseenter", () => onTileHovered(el_ButtonTile));
+                    el_ButtonTile.addEventListener("mouseleave", () => onTileMouseLeft(el_ButtonTile));
 
-                //Assign coordinate as dataset.
-                el_ButtonTile.dataset.x = x;
-                el_ButtonTile.dataset.y = y;
+                    //Assign coordinate as dataset.
+                    el_ButtonTile.dataset.x = x;
+                    el_ButtonTile.dataset.y = y;
 
-                //Prepend to parent el board
-                el_GameBoard.appendChild(el_ButtonTile);
-
+                    //Prepend to parent el board
+                    el_GameBoard.appendChild(el_ButtonTile);
+                }
             }
         }
 
@@ -143,7 +163,6 @@ const player2 = createPlayer("Alessia", "O");
 
 //Create game
 const gameManager = createGameManager(player1, player2);;
-gameManager.drawBoard();
 gameManager.startMatch();
 
 
