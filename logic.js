@@ -1,4 +1,4 @@
-function createGame(player1, player2) {
+function createGameManager(player1, player2) {
     //Create new gameboard
     let gameBoard = [
         ["", "", ""],
@@ -7,6 +7,9 @@ function createGame(player1, player2) {
     ];
 
     let isGameOver = false;
+
+    let currentPlayer = null;
+    const getCurrentPlayer = () => currentPlayer;
 
     const checkWin = (lastMove) => {
         const x = lastMove.getX();
@@ -20,14 +23,13 @@ function createGame(player1, player2) {
         if (gameBoard.every(row => row[y] === playerSign)) return true;
 
         //Diagonal check top-left to bottom-right
-        if (x === y) {
+        if (x === y)
             if (gameBoard.every((row, i) => row[i] === playerSign)) return true;
-        }
 
         //Diagonal check top-right to bottom-left
-        if (x + y === gameBoard.length - 1) {
+        if (x + y === gameBoard.length - 1)
             if (gameBoard.every((row, i) => row[gameBoard.length - 1 - i] === playerSign)) return true;
-        }
+
 
         return false;
     };
@@ -47,13 +49,22 @@ function createGame(player1, player2) {
         isGameOver = true;
     }
 
-    const tryPlaceSign = (move) => {
-        if (move.getX() < 0 || move.getX() >= gameBoard.length) return false;
-        if (move.getY() < 0 || move.getY() >= gameBoard.length) return false;
+    const isValidMove = (move) => {
+        const x = move.getX();
+        const y = move.getY();
 
-        const cell = gameBoard[move.getX()][move.getY()];
+        if (x < 0 || x >= gameBoard.length) return false;
+        if (y < 0 || y >= gameBoard.length) return false;
 
+        const cell = gameBoard[x][y];
         if (cell != "") return false;
+
+        return true;
+    }
+
+    const tryPlaceSign = (move) => {
+
+        if (!isValidMove(move)) return false;
 
         gameBoard[move.getX()][move.getY()] = move.getPlayer().getPlayerName();
         move.printMove();
@@ -64,37 +75,53 @@ function createGame(player1, player2) {
         else if (checkTie())
             endGame(null);
 
+        //Swap current player
+        currentPlayer = currentPlayer === player1 ? player2 : player1;
         return true;
     }
 
     const startMatch = () => {
-        let currentPlayer = player1;
-
-        while (!isGameOver) {
-            let x = -1;
-            let y = -1;
-            let move = createMove(currentPlayer, x, y);
-
-            while (!tryPlaceSign(move)) {
-                x = prompt("Choose cell X:");
-                y = prompt("Choose cell Y:");
-                move = createMove(currentPlayer, x, y);
-            }
-
-            if (!isGameOver)
-                currentPlayer = currentPlayer === player1 ? player2 : player1;
-        }
+        currentPlayer = player1;
     }
 
-    return { startMatch };
+    const drawBoard = () => {
+        const boardTileTemplate = document.querySelector("#boardTileTemplate");
+
+        for (let x = 0; x < gameBoard.length; x++) {
+            const row = gameBoard[x];
+
+            for (let y = 0; y < row.length; y++) {
+                const clone = boardTileTemplate.content.cloneNode(true);
+
+                //Get the button
+                const el_ButtonTile = clone.querySelector(".boardTile");
+
+                //Subscribe to each event
+                el_ButtonTile.addEventListener("click", () => onTileClicked(el_ButtonTile));
+                el_ButtonTile.addEventListener("mouseenter", () => onTileHovered(el_ButtonTile));
+                el_ButtonTile.addEventListener("mouseleave", () => onTileMouseLeft(el_ButtonTile));
+
+                //Assign coordinate as dataset.
+                el_ButtonTile.dataset.x = x;
+                el_ButtonTile.dataset.y = y;
+
+                //Prepend to parent el board
+                el_GameBoard.appendChild(el_ButtonTile);
+
+            }
+        }
+
+    }
+
+    return { startMatch, drawBoard, isValidMove, tryPlaceSign, getCurrentPlayer };
 }
 
-function createPlayer(name) {
-    const playerName = name;
 
-    const getPlayerName = () => playerName;
+function createPlayer(name, sign) {
+    const getPlayerName = () => name;
+    const getPlayerSign = () => sign;
 
-    return { getPlayerName };
+    return { getPlayerName, getPlayerSign };
 }
 
 function createMove(player, x, y) {
@@ -107,13 +134,59 @@ function createMove(player, x, y) {
     return { getPlayer, getX, getY, printMove };
 }
 
-//Start the script
-onStart();
+//Get board element
+const el_GameBoard = document.querySelector("#gameBoard");
 
-function onStart() {
-    const player1 = createPlayer("Tondo");
-    const player2 = createPlayer("Alessia");
+//Create players
+const player1 = createPlayer("Tondo", "F");
+const player2 = createPlayer("Alessia", "O");
 
-    const game = createGame(player1, player2);
-    game.startMatch();
+//Create game
+const gameManager = createGameManager(player1, player2);;
+gameManager.drawBoard();
+gameManager.startMatch();
+
+
+//#region Events
+function onTileHovered(hoveredTile) {
+    let x = hoveredTile.dataset.x;
+    let y = hoveredTile.dataset.y;
+
+    const possibleMove = createMove(gameManager.getCurrentPlayer(), x, y);
+
+    //Check if it's a valid move
+    if (!gameManager.isValidMove(possibleMove)) return;
+
+    //Preview the sign
+    hoveredTile.textContent = gameManager.getCurrentPlayer().getPlayerSign();
 }
+
+function onTileMouseLeft(mouseLeftTile) {
+    let x = mouseLeftTile.dataset.x;
+    let y = mouseLeftTile.dataset.y;
+
+    const possibleMove = createMove(gameManager.getCurrentPlayer(), x, y);
+
+    //Check if it's a valid move
+    if (!gameManager.isValidMove(possibleMove)) return;
+
+    //Clean if the move was valid, if not, we do not want to erase the sign in this cell.
+    mouseLeftTile.textContent = "";
+}
+
+function onTileClicked(clickedTile) {
+    let x = clickedTile.dataset.x;
+    let y = clickedTile.dataset.y;
+
+    const currentMove = createMove(gameManager.getCurrentPlayer(), x, y);
+
+    //Check if it's a valid move
+    if (!gameManager.isValidMove(currentMove)) return;
+
+    //Place new current player sign
+    clickedTile.textContent = gameManager.getCurrentPlayer().getPlayerSign();
+
+    //Place the move
+    gameManager.tryPlaceSign(currentMove);
+}
+//#endregion
