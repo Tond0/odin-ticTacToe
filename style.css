@@ -13,6 +13,9 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+
+    flex-flow: column wrap;
+    gap: 16px;
 }
 
 #gameBoard {
@@ -34,11 +37,35 @@ body {
 
     color: #161616;
     background-color: white;
-    
+
     transition: background-color 0.2s ease-out;
 }
 
 .boardTile:hover {
     color: white;
+    background-color: #161616;
+}
+
+#buttonRestart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    border: 2px solid #161616;
+    border-radius: 16px;
+
+    color: #161616;
+    background-color: #fafafa;
+
+    padding: 8px 12px;
+    text-wrap: nowrap;
+
+    transition: transform 0.2s ease-out, background-color 0.2s ease-out;
+}
+
+#buttonRestart:hover
+{
+    transform: scale(1.1);
+    color: #fafafa;
     background-color: #161616;
 }

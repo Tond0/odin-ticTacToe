@@ -48,8 +48,6 @@ function createGameManager(player1, player2) {
         //Stop turn
         isGameOver = true;
 
-        //FIXME: For now it restarts the match automatically
-        startMatch();
     }
 
     const isValidMove = (move) => {
@@ -154,16 +152,22 @@ function createMove(player, x, y) {
     return { getPlayer, getX, getY, printMove };
 }
 
-//Get board element
-const el_GameBoard = document.querySelector("#gameBoard");
-
+//#region Start
 //Create players
 const player1 = createPlayer("Tondo", "F");
 const player2 = createPlayer("Alessia", "O");
 
 //Create game
-const gameManager = createGameManager(player1, player2);;
+const gameManager = createGameManager(player1, player2);
+
+//Get Eleements
+const el_GameBoard = document.querySelector("#gameBoard");
+const el_ButtonRestart = document.querySelector("#buttonRestart");
+el_ButtonRestart.addEventListener("click", gameManager.startMatch);
+
+//Start match!
 gameManager.startMatch();
+//#endregion
 
 
 //#region Events
