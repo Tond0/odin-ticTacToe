@@ -15,10 +15,19 @@
         <button class="boardTile"></button>
     </template>
 
-    <div id="gameBoard">
-    </div>
+    <!-- Main Container -->
+    <div class="container vertical wFit hFit bgGap">
+        <div class="container horizontal wFill hFit spaceEvenly">
+            <span id="spanPlayer1">Player1</span>
+            <span id="spanPlayer2">Player2</span>
+        </div>
 
-    <button id="buttonReplay">Restart</button>
+        <div id="gameBoard"></div>
+
+        <div class="container horizontal wFill hFit alignCenter">
+            <button id="buttonReplay">Replay</button>
+        </div>
+    </div>
 </body>
 
 </html>

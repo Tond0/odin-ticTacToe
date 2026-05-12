@@ -35,7 +35,6 @@ function createGameManager(player1, player2) {
         if (x + y === gameBoard.length - 1)
             if (gameBoard.every((row, i) => row[gameBoard.length - 1 - i] === playerSign)) return true;
 
-
         return false;
     };
 
@@ -95,13 +94,24 @@ function createGameManager(player1, player2) {
             detail: {
                 x: move.getX(),
                 y: move.getY(),
-                sign: move.getPlayer().getPlayerSign()
+                player: move.getPlayer()
             }
         });
+
+        //Call on player moved
         document.dispatchEvent(onPlayerMove);
 
         //Swap current player
         currentPlayer = currentPlayer === player1 ? player2 : player1;
+
+        //Call on turn over
+        const onTurnOver = new CustomEvent("onTurnOver", {
+            detail: {
+                newPlayer: currentPlayer
+            }
+        })
+        document.dispatchEvent(onTurnOver);
+
         return true;
     }
 
@@ -128,9 +138,29 @@ function createUIManager(gameManager) {
 
     //Get gameboard element
     const el_GameBoard = document.querySelector("#gameBoard");
+
     //Get restart button element and bind to onClick event
     const el_ButtonReplay = document.querySelector("#buttonReplay");
     el_ButtonReplay.addEventListener("click", () => gameManager.startMatch());
+
+    const updatePlayersInfo = (player1, player2) => {
+        //Set names
+        document.querySelector("#spanPlayer1").textContent = player1.getPlayerName();
+        document.querySelector("#spanPlayer2").textContent = player2.getPlayerName();
+    }
+
+    const updateActivePlayer = (player) => {
+        const p1Span = document.querySelector("#spanPlayer1");
+        const p2Span = document.querySelector("#spanPlayer2");
+
+        if (player.getPlayerID() === 1) {
+            p1Span.classList.add("currentPlayer");
+            p2Span.classList.remove("currentPlayer");
+        } else {
+            p1Span.classList.remove("currentPlayer");
+            p2Span.classList.add("currentPlayer");
+        }
+    }
 
     const drawBoard = () => {
         const boardTileTemplate = document.querySelector("#boardTileTemplate");
@@ -219,20 +249,25 @@ function createUIManager(gameManager) {
     //#endregion
 
     document.addEventListener("onGameStarted", drawBoard);
-    // document.addEventListener("onGameEnded", /*Do Something*/);
-    document.addEventListener("onPlayerMove", (e) => { const { x, y, sign } = e.detail; signTile(x, y, sign); });
+    document.addEventListener("onPlayerMove", (e) => { const { x, y, player } = e.detail; signTile(x, y, player.getPlayerSign()); });
+    document.addEventListener("onTurnOver", (e) => { const newPlayer = e.detail.newPlayer; updateActivePlayer(newPlayer); });
 
-    return { drawBoard, signTile, getElementGameBoard, getButtonReplay, onTileClicked, onTileMouseEnter, onTileMouseLeft };
+    return { drawBoard, signTile, getElementGameBoard, getButtonReplay, onTileClicked, onTileMouseEnter, onTileMouseLeft, updatePlayersInfo, updateActivePlayer };
 }
 //#endregion
-
-function createPlayer(name, sign) {
+//#region Player
+function createPlayer(id, name, sign) {
+    const getPlayerID = () => id;
     const getPlayerName = () => name;
     const getPlayerSign = () => sign;
 
-    return { getPlayerName, getPlayerSign };
-}
+    const score = 0;
+    const getScore = () => score;
 
+    return { getPlayerName, getPlayerSign, getScore, getPlayerID };
+}
+//#endregion
+//#region Move
 function createMove(player, x, y) {
     const getPlayer = () => player;
     const getX = () => x;
@@ -242,17 +277,25 @@ function createMove(player, x, y) {
 
     return { getPlayer, getX, getY, printMove };
 }
+//#endregion
 
 //#region On Start
 onStart();
 function onStart() {
     //Create players
-    const player1 = createPlayer("Tondo", "X");
-    const player2 = createPlayer("Alessia", "O");
+    const player1Name = prompt("Nome giocatore 1:");
+    const player2Name = prompt("Nome giocatore 2:");
+
+    const player1 = createPlayer(1, player1Name, "X");
+    const player2 = createPlayer(2, player2Name, "O");
 
     //Create managers
     const gameManager = createGameManager(player1, player2);
     const uiManager = createUIManager(gameManager);
+
+    //Draw player info (name + score)
+    uiManager.updatePlayersInfo(player1, player2);
+    uiManager.updateActivePlayer(player1);
 
     //Start match!
     gameManager.startMatch();

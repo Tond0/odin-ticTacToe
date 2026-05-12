@@ -29,6 +29,11 @@ body {
     height: 500px;
 }
 
+.currentPlayer
+{
+    font-weight: 800;
+}
+
 .boardTile {
     width: 100%;
     height: 100%;
@@ -50,6 +55,8 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+
+    width: fit-content;
     
     border: 2px solid #161616;
     border-radius: 16px;
@@ -69,3 +76,31 @@ body {
     color: #fafafa;
     background-color: #161616;
 }
+
+.container{ display: flex; }
+
+.container.horizontal { flex-flow: row nowrap; }
+.container.vertical { flex-flow: column nowrap; }
+
+.container.alignCenter { align-items: center; justify-content: center; }
+.container.spaceBetween { align-items:center; justify-content: space-between; }
+.container.spaceAround { align-items:center; justify-content: space-around; }
+.container.spaceEvenly { align-items:center; justify-content: space-evenly; }
+.container.alignStart { align-items: flex-start; justify-content: flex-start; }
+.container.alignEnd { align-items: flex-end; justify-content: flex-end; }
+
+.wFill { width: 100%; }
+.hFill { height: 100%; }
+
+.wFit { width: fit-content; }
+.hFit { height: fit-content; }
+
+.smGap { gap: 8px; }
+.mdGap { gap: 16px; }
+.bgGap { gap: 24px; }
+.reallyBgGap { gap: 40px; }
+
+.smPad { padding: 8px; }
+.mdPad { padding: 12px; }
+.bgPad { padding: 20px; }
+.reallyBgPad { padding: 32px; }
